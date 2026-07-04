@@ -106,7 +106,11 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"Buscando vídeos en: {channel_url}")
-    videos = list_channel_videos(channel_url)
+    try:
+        videos = list_channel_videos(channel_url)
+    except Exception as exc:
+        print(f"Error al listar los vídeos del canal: {exc}")
+        raise SystemExit(1)
     if args.limit:
         videos = videos[: args.limit]
     print(f"Encontrados {len(videos)} vídeos.")
