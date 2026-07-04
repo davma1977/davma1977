@@ -27,14 +27,19 @@ Solo funciona si el vídeo tiene transcripción visible en YouTube (manual o
 generada automáticamente). Si el canal las tiene desactivadas, no hay nada que
 extraer para ese vídeo — aparecerá como `sin_transcripcion` en el resumen.
 
-## Nota sobre este entorno de desarrollo
+## Nota sobre pruebas en vivo
 
-Este script se ha escrito y revisado en un entorno remoto (Claude Code on the
-web) cuya política de red bloquea las conexiones salientes a `youtube.com`,
-`googlevideo.com` e `i.ytimg.com` — se comprobó con `curl`, con la API interna
-de YouTube y con `yt-dlp` directamente, y las tres vías reciben un 403 del
-proxy del entorno. Por eso el script no se ha podido ejecutar en vivo desde
-aquí contra un canal real. La lógica está verificada contra la superficie real
-de la librería `youtube-transcript-api` 1.2.4 instalada, pero conviene
-probarlo una vez en una máquina con salida normal a Internet (tu equipo, u
-otro entorno con la política de red más permisiva) antes de darlo por bueno.
+Probado en vivo contra el canal real `@GoogleDevelopers`: listado de vídeos,
+descarga de transcripción en el idioma nativo del vídeo y generación de
+`_resumen.json` funcionan correctamente.
+
+El único punto flojo detectado es el *fallback* de traducción (cuando el
+vídeo no tiene transcripción en ninguno de los idiomas pedidos con `-l` y
+hay que traducirla): YouTube bloquea ese endpoint de forma intermitente para
+IPs de proveedores cloud (`IpBlocked`, ver la sección ["Working around IP
+bans"](https://github.com/jdepoix/youtube-transcript-api?tab=readme-ov-file#working-around-ip-bans-requestblocked-or-ipblocked-exception)
+de `youtube-transcript-api`). No es un fallo del script — ya se captura como
+error por vídeo sin detener el resto del proceso —, pero si ejecutas el
+script desde una IP de nube y usas `-l` con un idioma que no es nativo del
+vídeo, espera que algunos vídeos salgan como `error` en `_resumen.json` y
+conviene reintentar esos IDs más tarde.
