@@ -43,3 +43,36 @@ error por vídeo sin detener el resto del proceso —, pero si ejecutas el
 script desde una IP de nube y usas `-l` con un idioma que no es nativo del
 vídeo, espera que algunos vídeos salgan como `error` en `_resumen.json` y
 conviene reintentar esos IDs más tarde.
+
+## Ejecutarlo a diario en tu propio ordenador (Windows)
+
+Para que corra solo, todos los días, desde tu equipo (no desde un entorno
+remoto/cloud, para evitar el bloqueo de IP mencionado arriba):
+
+1. Instala [Python 3.11+](https://www.python.org/downloads/) marcando la
+   opción "Add python.exe to PATH" en el instalador.
+2. Clona o descarga este repo en tu equipo y abre una terminal (CMD o
+   PowerShell) en la carpeta `sandbox-youtube-transcripts`.
+3. Instala las dependencias una vez:
+   ```
+   pip install -r requirements.txt
+   ```
+4. Edita `run_daily.bat` y cambia `@nombre_del_canal` por el `@handle` del
+   canal que quieras seguir (y los idiomas en `LANGUAGES` si lo necesitas).
+5. Pruébalo a mano una vez para confirmar que funciona:
+   ```
+   run_daily.bat
+   ```
+   Debería crear `transcripts\` y `run_log.txt` en esta misma carpeta.
+6. Regístralo en el Programador de tareas de Windows para que se ejecute
+   todos los días a las 08:00 (ajusta la ruta a la tuya):
+   ```
+   schtasks /create /tn "YouTubeTranscripts" /tr "C:\ruta\completa\sandbox-youtube-transcripts\run_daily.bat" /sc daily /st 08:00
+   ```
+   También puedes hacerlo desde la interfaz gráfica: abre "Programador de
+   tareas" → "Crear tarea básica" → desencadenador diario → acción
+   "Iniciar un programa" → selecciona `run_daily.bat`.
+
+Cada ejecución añade una línea de inicio/fin a `run_log.txt` (con el código
+de salida) y actualiza `transcripts\_resumen.json` con el estado de cada
+vídeo, así que puedes revisar de un vistazo si algo falló ese día.
